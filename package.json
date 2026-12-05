@@ -10,7 +10,7 @@
     "types"
   ],
   "scripts": {
-    "test": "c8 ava",
+    "test": "c8 node --test test/*.test.js",
     "lint": "eslint .",
     "docs": "typedoc",
     "types": "tsc",
@@ -33,24 +33,23 @@
   "license": "MIT",
   "repository": "hildjj/mock-tls-server",
   "dependencies": {
-    "@cto.af/ca": "4.0.2",
+    "@cto.af/ca": "4.0.4",
     "@cto.af/utils": "2.0.1"
   },
   "devDependencies": {
-    "@cto.af/eslint-config": "7.0.4",
-    "@eslint/markdown": "^8.0.3",
-    "@types/node": "^26.6.5",
+    "@cto.af/eslint-config": "7.0.6",
+    "@cto.af/ncurc": "^0.0.3",
+    "@eslint/markdown": "^9.0.0",
+    "@types/node": "^26.6.11",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "ava": "^8.1.2",
-    "eslint": "^10.13.0",
-    "eslint-plugin-ava": "^18.0.0",
-    "eslint-plugin-jsdoc": "^65.4.2",
-    "p-event": "^8.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-jsdoc": "^65.6.0",
+    "p-event": "^8.0.2",
     "superc8": "^12.7.0",
     "typedoc": "^0.28.20",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.24.0",
   "engines": {
     "node": ">=22"
   }
