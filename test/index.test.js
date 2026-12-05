@@ -1,12 +1,13 @@
 import {MockTLSServer, connect} from '../lib/index.js';
 import {Buffer} from 'node:buffer';
 import {CertificateAuthority} from '@cto.af/ca';
+import assert from 'node:assert/strict';
 import {pEvent} from 'p-event';
-import test from 'ava';
+import test from 'node:test';
 
-test('echo server', async t => {
+test('echo server', async () => {
   const s = new MockTLSServer();
-  t.truthy(s);
+  assert(s);
   await s.listen(sock => {
     sock.write('Hi\n');
     sock.pipe(sock);
@@ -20,11 +21,11 @@ test('echo server', async t => {
   await pEvent(cli, 'secureConnect');
   cli.end('foo');
   await pEvent(cli, 'close');
-  t.is(Buffer.concat(bufs).toString(), 'Hi\nfoo');
+  assert.equal(Buffer.concat(bufs).toString(), 'Hi\nfoo');
   s.close();
 });
 
-test('echo server2', async t => {
+test('echo server2', async () => {
   let gotSecureConnect = false;
   const s = new MockTLSServer({
     secureConnectionListener(sock) {
@@ -33,7 +34,7 @@ test('echo server2', async t => {
       sock.pipe(sock);
     },
   });
-  t.truthy(s);
+  assert(s);
   await s.listen();
   await pEvent(s, 'listening');
   let gotConnect = false;
@@ -41,24 +42,24 @@ test('echo server2', async t => {
   const bufs = [];
   cli.on('data', chunk => bufs.push(chunk));
   await pEvent(cli, 'secure');
-  t.true(gotConnect);
+  assert(gotConnect);
   cli.end('foo');
   await pEvent(cli, 'close');
-  t.true(gotSecureConnect);
-  t.is(Buffer.concat(bufs).toString(), 'Hi\nfoo');
+  assert(gotSecureConnect);
+  assert.equal(Buffer.concat(bufs).toString(), 'Hi\nfoo');
   s.close();
 });
 
-test('explicit cert and ca', async t => {
+test('explicit cert and ca', async () => {
   const ca = new CertificateAuthority({temp: true});
   const kc = await ca.issue({temp: true});
-  t.throws(() => new MockTLSServer({cert: kc.cert}));
+  assert.throws(() => new MockTLSServer({cert: kc.cert}));
   const s = new MockTLSServer({
     key: kc.key,
     cert: kc.cert,
     ca: kc.ca.cert,
   });
-  t.truthy(s);
+  assert(s);
   await s.listen();
   await pEvent(s, 'listening');
   // Extra steps to ensure node 18 doesn't deadlock.
@@ -67,7 +68,7 @@ test('explicit cert and ca', async t => {
     res = resolve;
   });
   const cli = connect(s.port, res);
-  t.truthy(cli);
+  assert(cli);
   await connected;
   const close = pEvent(cli, 'close');
   cli.end();
@@ -75,14 +76,14 @@ test('explicit cert and ca', async t => {
   s.close();
 });
 
-test('just a callback', t => {
+test('just a callback', () => {
   const s = new MockTLSServer(sock => {
     sock.write('Hi\n');
     sock.pipe(sock);
   });
-  t.truthy(s);
+  assert(s);
 });
 
-test('connect fail', t => {
-  t.throws(() => connect({}));
+test('connect fail', () => {
+  assert.throws(() => connect({}));
 });

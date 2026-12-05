@@ -1,39 +1,40 @@
 import {HalfSocket, MockSocket} from '../lib/socket.js';
 import {Buffer} from 'node:buffer';
+import assert from 'node:assert/strict';
 import {inspect} from 'node:util';
 import {pEvent} from 'p-event';
-import test from 'ava';
+import test from 'node:test';
 
-test('HalfSocket', async t => {
+test('HalfSocket', async () => {
   const hs = new HalfSocket('foo');
-  t.is(hs.name, 'foo');
+  assert.equal(hs.name, 'foo');
   process.nextTick(() => hs.write('bar'));
   const written = await pEvent(hs, 'written');
-  t.deepEqual(written, Buffer.from('bar'));
+  assert.deepEqual(written, Buffer.from('bar'));
 });
 
-test('MockSocket', async t => {
+test('MockSocket', async () => {
   const ms = new MockSocket();
-  t.truthy(ms);
+  assert(ms);
 
   // Write on client comes out as data on server
   process.nextTick(() => ms.clientSocket.write('bar'));
   const s_recv = await pEvent(ms.serverSocket, 'data');
-  t.deepEqual(s_recv, Buffer.from('bar'));
+  assert.deepEqual(s_recv, Buffer.from('bar'));
 
   // Write on server comes out as data on client
   process.nextTick(() => ms.serverSocket.write('baz'));
   const c_recv = await pEvent(ms.clientSocket, 'data');
-  t.deepEqual(c_recv, Buffer.from('baz'));
+  assert.deepEqual(c_recv, Buffer.from('baz'));
 
   process.nextTick(() => ms.clientSocket.end());
   // Since allowHalfOpen is false.
   // cli.end => srv.'end' => srv.end => cli.'finish' => cli.'close'
   const c_close = await pEvent(ms.clientSocket, 'close');
-  t.is(c_close, undefined);
+  assert.equal(c_close, undefined);
 });
 
-test('inspect', t => {
+test('inspect', () => {
   const hs = new HalfSocket('foo');
-  t.is(inspect(hs), '[HalfSocket "foo"]');
+  assert.equal(inspect(hs), '[HalfSocket "foo"]');
 });
